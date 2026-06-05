@@ -6,18 +6,10 @@
     "SDS"
   ],
   "key": {
-    "E": {
-      "tag": "c:gems/emerald"
-    },
-    "D": {
-      "tag": "c:gems/diamond"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    },
-    "T": {
-      "item": "productivebees:honey_treat"
-    }
+    "E": "#c:gems/emerald",
+    "D": "#c:gems/diamond",
+    "S": "#c:rods/wooden",
+    "T": "productivebees:honey_treat"
   },
   "result": {
     "id": "productivelib:upgrade_base"

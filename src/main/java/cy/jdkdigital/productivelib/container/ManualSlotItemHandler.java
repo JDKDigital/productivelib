@@ -3,19 +3,20 @@ package cy.jdkdigital.productivelib.container;
 import cy.jdkdigital.productivelib.common.block.entity.InventoryHandlerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 
-public class ManualSlotItemHandler extends SlotItemHandler
+public class ManualSlotItemHandler extends ResourceHandlerSlot
 {
-    InventoryHandlerHelper.BlockEntityItemStackHandler handler;
-    boolean enabled = true;
+    private final InventoryHandlerHelper.BlockEntityItemStackHandler handler;
+    private boolean enabled = true;
 
     public ManualSlotItemHandler(InventoryHandlerHelper.BlockEntityItemStackHandler itemHandler, int index, int xPosition, int yPosition) {
-        super(itemHandler, index, xPosition, yPosition);
-        handler = itemHandler;
+        super(itemHandler, itemHandler::set, index, xPosition, yPosition);
+        this.handler = itemHandler;
     }
 
     @Override
@@ -28,24 +29,12 @@ public class ManualSlotItemHandler extends SlotItemHandler
 
     @Override
     public boolean mayPickup(Player playerIn) {
-        return !this.handler.extractItem(this.getSlotIndex(), 1, true, false).isEmpty();
-    }
-
-    @Override
-    @Nonnull
-    public ItemStack remove(int amount) {
-        return this.handler.extractItem(this.getSlotIndex(), amount, false, false);
-    }
-
-    @Override
-    public void set(ItemStack stack) {
-        this.handler.setStackInSlot(this.index, stack);
-        this.setChanged();
+        return !handler.getResource(this.getSlotIndex()).isEmpty();
     }
 
     @Override
     public int getMaxStackSize() {
-        if (this.getItemHandler() instanceof InventoryHandlerHelper.UpgradeHandler) {
+        if (handler instanceof InventoryHandlerHelper.UpgradeHandler) {
             return 1;
         }
         return super.getMaxStackSize();
@@ -53,10 +42,18 @@ public class ManualSlotItemHandler extends SlotItemHandler
 
     @Override
     public int getMaxStackSize(@NotNull ItemStack stack) {
-        if (this.getItemHandler() instanceof InventoryHandlerHelper.UpgradeHandler) {
+        if (handler instanceof InventoryHandlerHelper.UpgradeHandler) {
             return 1;
         }
         return super.getMaxStackSize(stack);
+    }
+
+    /**
+     * Returns the underlying handler this slot view delegates to. Useful for menus that need to
+     * tell main-inventory slots apart from upgrade or player slots by their handler identity.
+     */
+    public InventoryHandlerHelper.BlockEntityItemStackHandler getItemHandler() {
+        return handler;
     }
 
     public void enable() {

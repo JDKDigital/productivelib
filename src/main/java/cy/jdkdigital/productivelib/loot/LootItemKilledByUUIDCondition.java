@@ -5,11 +5,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import cy.jdkdigital.productivelib.ProductiveLib;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 import java.util.Set;
 import java.util.UUID;
@@ -22,19 +21,19 @@ public record LootItemKilledByUUIDCondition(UUID uuid) implements LootItemCondit
                    .apply(builder, LootItemKilledByUUIDCondition::new));
 
    @Override
-   public LootItemConditionType getType() {
+   public MapCodec<? extends LootItemCondition> codec() {
       return ProductiveLib.KILLED_BY_UUID.get();
    }
 
    @Override
-   public Set<LootContextParam<?>> getReferencedContextParams() {
+   public Set<ContextKey<?>> getReferencedContextParams() {
       return ImmutableSet.of(LootContextParams.LAST_DAMAGE_PLAYER);
    }
 
    @Override
    public boolean test(LootContext context) {
-      if (context.hasParam(LootContextParams.LAST_DAMAGE_PLAYER)) {
-         return context.hasParam(LootContextParams.LAST_DAMAGE_PLAYER) && context.getParam(LootContextParams.LAST_DAMAGE_PLAYER).getUUID().equals(uuid);
+      if (context.hasParameter(LootContextParams.LAST_DAMAGE_PLAYER)) {
+         return context.getParameter(LootContextParams.LAST_DAMAGE_PLAYER).getUUID().equals(uuid);
       }
       return false;
    }

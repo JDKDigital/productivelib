@@ -1,50 +1,25 @@
 package cy.jdkdigital.productivelib.util;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class MultiFluidTank implements IFluidHandler, INBTSerializable
+/**
+ * Multi-fluid tank with a shared total capacity across all slots.
+ *
+ * <p>Built on the 26.1 transfer API ({@link FluidStacksResourceHandler}). Each index holds
+ * one fluid resource; the {@linkplain #getCapacity per-index capacity} reports the remaining
+ * shared budget so {@link #insert} respects the total.
+ */
+public class MultiFluidTank extends FluidStacksResourceHandler
 {
-    protected int capacity;
-    protected final List<FluidStack> fluids;
-
     public MultiFluidTank(int tanks, int capacity) {
-        this.capacity = capacity;
-        fluids = new ArrayList<>();
-    }
-
-    @Override
-    public int getTanks() {
-        return fluids.size();
-    }
-
-    @Override
-    public @NotNull FluidStack getFluidInTank(int i) {
-        return i < this.fluids.size() ? this.fluids.get(i) : FluidStack.EMPTY;
-    }
-
-    public void moveTankToTop(int tank) {
-        var movedTank = this.fluids.get(tank);
-        if (!movedTank.isEmpty()) {
-            this.fluids.remove(tank);
-            this.fluids.addFirst(movedTank);
-            this.onContentsChanged(true);
-        }
-    }
-
-    @Override
-    public int getTankCapacity(int i) {
-        return this.getCapacity();
+        super(tanks, capacity);
     }
 
     public int getCapacity() {
@@ -55,107 +30,153 @@ public class MultiFluidTank implements IFluidHandler, INBTSerializable
         this.capacity = capacity;
     }
 
-    @Override
-    public boolean isFluidValid(int tank, @NotNull FluidStack fluidStack) {
-        for (FluidStack fluid : this.fluids) {
-            if (fluid.isEmpty() || FluidStack.isSameFluidSameComponents(fluidStack, fluid)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public int fill(@NotNull FluidStack fluidStack, @NotNull FluidAction fluidAction) {
-        int availableCapacity = this.capacity - this.totalFluidAmount();
-        int maxFillAmount = Math.min(availableCapacity, fluidStack.getAmount());
-
-        for (FluidStack fluid : this.fluids) {// It's very important that we don't get two fluid stacks of the same fluid so hopefully this check is good enough
-            if (FluidStack.isSameFluidSameComponents(fluidStack, fluid)) {
-                if (!fluidAction.simulate()) {
-                    fluid.grow(maxFillAmount);
-                    onContentsChanged(false);
-                }
-                return maxFillAmount;
-            }
-        }
-        if (!fluidAction.simulate()) {
-            var fluidCopy = fluidStack.copy();
-            fluidCopy.setAmount(maxFillAmount);
-            this.fluids.add(fluidCopy);
-            onContentsChanged(true);
-        }
-        return maxFillAmount;
-    }
-
-    public @NotNull FluidStack drain(SizedFluidIngredient fluid, FluidAction fluidAction) {
-        for (FluidStack stack: fluid.getFluids()) {
-            var result = drain(stack, fluidAction);
-            if (!result.isEmpty()) {
-                return result;
-            }
-        }
-        return FluidStack.EMPTY;
-    }
-
-    @Override
-    public @NotNull FluidStack drain(@NotNull FluidStack fluidStack, @NotNull FluidAction fluidAction) {
-        for (FluidStack fluid: this.fluids) {
-            if (FluidStack.isSameFluidSameComponents(fluid, fluidStack)) {
-                FluidStack returnedFluid = new FluidStack(fluid.getFluid(), Math.min(fluid.getAmount(), fluidStack.getAmount()));
-                if (!fluidAction.simulate()) {
-                    fluid.shrink(returnedFluid.getAmount());
-                    onContentsChanged(fluid.isEmpty());
-                }
-                return returnedFluid;
-            }
-        }
-        return FluidStack.EMPTY;
-    }
-
-    @Override
-    public @NotNull FluidStack drain(int maxDrain, @NotNull FluidAction fluidAction) {
-        for (FluidStack fluid: this.fluids) {
-            if (!fluid.isEmpty()) {
-                FluidStack returnedFluid = new FluidStack(fluid.getFluid(), Math.min(fluid.getAmount(), maxDrain));
-                if (!fluidAction.simulate()) {
-                    fluid.shrink(returnedFluid.getAmount());
-                    onContentsChanged(fluid.isEmpty());
-                }
-                return returnedFluid;
-            }
-        }
-        return FluidStack.EMPTY;
-    }
-
-    protected void onContentsChanged(boolean hasChangedFluid) {
-        // Remove any empty fluids
-        this.fluids.removeIf(FluidStack::isEmpty);
-    }
-
     public int totalFluidAmount() {
-        return this.fluids.stream().map(FluidStack::getAmount).reduce(0, Integer::sum);
+        int total = 0;
+        for (FluidStack stack : stacks) {
+            total += stack.getAmount();
+        }
+        return total;
     }
 
     @Override
-    public Tag serializeNBT(HolderLookup.Provider provider) {
-        ListTag fluidList = new ListTag();
-        for (FluidStack fluid: this.fluids) {
-            if (!fluid.isEmpty()) {
-                fluidList.add(fluid.save(provider));
+    protected int getCapacity(int index, FluidResource resource) {
+        int totalOther = 0;
+        for (int i = 0; i < stacks.size(); i++) {
+            if (i != index) {
+                totalOther += stacks.get(i).getAmount();
             }
         }
-        return fluidList;
+        return Math.max(0, capacity - totalOther);
     }
 
-    @Override
-    public void deserializeNBT(HolderLookup.Provider provider, Tag nbt) {
-        if (nbt instanceof ListTag listTag) {
-            this.fluids.clear();
-            for (int i = 0; i < listTag.size(); i++) {
-                CompoundTag tag = listTag.getCompound(i);
-                this.fluids.add(FluidStack.parseOptional(provider, tag));
+    /**
+     * Move the slot at {@code tank} to the front. No-op if the slot is empty or already at index 0.
+     */
+    public void moveTankToTop(int tank) {
+        if (tank <= 0 || tank >= stacks.size()) return;
+        FluidStack moved = stacks.get(tank).copy();
+        if (moved.isEmpty()) return;
+        for (int i = tank; i > 0; i--) {
+            stacks.set(i, stacks.get(i - 1).copy());
+        }
+        stacks.set(0, moved);
+        onContentsChanged(0, FluidStack.EMPTY);
+    }
+
+    /**
+     * Insert from a {@link SizedFluidIngredient}. Tries each fluid in the ingredient until one
+     * inserts a non-zero amount.
+     */
+    public int insert(SizedFluidIngredient ingredient, TransactionContext transaction) {
+        for (Holder<Fluid> holder : ingredient.ingredient().fluids()) {
+            int inserted = this.insert(FluidResource.of(holder), ingredient.amount(), transaction);
+            if (inserted > 0) return inserted;
+        }
+        return 0;
+    }
+
+    /**
+     * Extract a {@link SizedFluidIngredient}-matching fluid from this tank.
+     */
+    public int extract(SizedFluidIngredient ingredient, TransactionContext transaction) {
+        for (Holder<Fluid> holder : ingredient.ingredient().fluids()) {
+            int extracted = this.extract(FluidResource.of(holder), ingredient.amount(), transaction);
+            if (extracted > 0) return extracted;
+        }
+        return 0;
+    }
+
+    public int getTanks() {
+        return size();
+    }
+
+    public FluidStack getFluidInTank(int tank) {
+        return getResource(tank).toStack(getAmountAsInt(tank));
+    }
+
+    /** Contents of the first slot (a fresh copy each call). */
+    public FluidStack getFluid() {
+        return getFluidInTank(0);
+    }
+
+    public int getFluidAmount() {
+        return getAmountAsInt(0);
+    }
+
+    /** Overwrite the first slot. Bypasses capacity checks, mirroring the legacy {@code FluidTank#setFluid}. */
+    public void setFluid(FluidStack stack) {
+        if (stack.isEmpty()) {
+            set(0, FluidResource.EMPTY, 0);
+        } else {
+            set(0, FluidResource.of(stack), stack.getAmount());
+        }
+    }
+
+    /** Remaining room across the shared capacity. */
+    public int getSpace() {
+        return Math.max(0, getCapacity() - totalFluidAmount());
+    }
+
+    public boolean isFluidValid(FluidStack stack) {
+        return true;
+    }
+
+    /**
+     * Insert {@code resource}; returns the amount accepted. {@code execute=false} only simulates.
+     */
+    public int fill(FluidStack resource, boolean execute) {
+        if (resource.isEmpty() || !isFluidValid(resource)) {
+            return 0;
+        }
+        try (Transaction tx = Transaction.openRoot()) {
+            int inserted = insert(FluidResource.of(resource), resource.getAmount(), tx);
+            if (execute) {
+                tx.commit();
+            }
+            return inserted;
+        }
+    }
+
+    /** Extract fluid matching {@code resource} up to its amount. */
+    public FluidStack drain(FluidStack resource, boolean execute) {
+        if (resource.isEmpty()) {
+            return FluidStack.EMPTY;
+        }
+        try (Transaction tx = Transaction.openRoot()) {
+            int extracted = extract(FluidResource.of(resource), resource.getAmount(), tx);
+            if (execute) {
+                tx.commit();
+            }
+            return extracted > 0 ? resource.copyWithAmount(extracted) : FluidStack.EMPTY;
+        }
+    }
+
+    /** Extract a fluid matching the ingredient (full {@link SizedFluidIngredient#amount()}). */
+    public FluidStack drain(SizedFluidIngredient ingredient, boolean execute) {
+        for (Holder<Fluid> holder : ingredient.ingredient().fluids()) {
+            FluidStack drained = drain(new FluidStack(holder, ingredient.amount()), execute);
+            if (!drained.isEmpty()) {
+                return drained;
             }
         }
+        return FluidStack.EMPTY;
+    }
+
+    /** Extract up to {@code maxDrain} of whatever currently fills the first slot. */
+    public FluidStack drain(int maxDrain, boolean execute) {
+        FluidStack current = getFluid();
+        if (current.isEmpty() || maxDrain <= 0) {
+            return FluidStack.EMPTY;
+        }
+        return drain(current.copyWithAmount(Math.min(maxDrain, current.getAmount())), execute);
+    }
+
+    /** No-arg change hook, invoked whenever any slot changes. */
+    protected void onContentsChanged() {}
+
+    @Override
+    protected void onContentsChanged(int index, FluidStack previousContents) {
+        super.onContentsChanged(index, previousContents);
+        onContentsChanged();
     }
 }

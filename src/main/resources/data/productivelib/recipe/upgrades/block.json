@@ -6,18 +6,10 @@
     "CWC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_productivity_2"
-    },
-    "C": {
-      "tag": "c:fragments/draconic"
-    },
-    "W": {
-      "tag": "c:storage_blocks/wax"
-    },
-    "F": {
-      "item": "minecraft:item_frame"
-    }
+    "B": "productivelib:upgrade_productivity_2",
+    "C": "#c:fragments/draconic",
+    "W": "#c:storage_blocks/wax",
+    "F": "minecraft:item_frame"
   },
   "result": {
     "id": "productivelib:upgrade_block"

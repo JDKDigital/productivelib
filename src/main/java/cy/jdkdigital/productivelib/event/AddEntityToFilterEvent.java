@@ -1,6 +1,6 @@
 package cy.jdkdigital.productivelib.event;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.Event;
@@ -10,9 +10,9 @@ public class AddEntityToFilterEvent extends Event implements ICancellableEvent
 {
     private final Level level;
     private final LivingEntity entity;
-    private ResourceLocation key;
+    private Identifier key;
 
-    public AddEntityToFilterEvent(Level level, LivingEntity entity, ResourceLocation key) {
+    public AddEntityToFilterEvent(Level level, LivingEntity entity, Identifier key) {
         this.level = level;
         this.entity = entity;
         this.key = key;
@@ -26,11 +26,11 @@ public class AddEntityToFilterEvent extends Event implements ICancellableEvent
         return entity;
     }
 
-    public ResourceLocation getKey() {
+    public Identifier getKey() {
         return key;
     }
 
-    public void setKey(ResourceLocation key) {
+    public void setKey(Identifier key) {
         this.key = key;
     }
 }

@@ -1,0 +1,83 @@
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:19: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:177: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\condition\LazyCondition.java:5: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\recipe\TripleOutputRecipe.java:63: error: interface expected here
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\datagen\BiomeModifierProvider.java:6: error: package cpw.mods.util does not exist
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\event\BeePollinationCompleteEvent.java:4: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\event\BeePollinationCompleteEvent.java:12: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\event\BeePollinationCompleteEvent.java:15: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\event\BeePollinationCompleteEvent.java:25: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\event\BeeReleaseEvent.java:3: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\event\BeeReleaseEvent.java:14: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\event\BeeReleaseEvent.java:19: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\event\BeeReleaseEvent.java:31: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\condition\OptionalCopyBlockState.java:20: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\condition\OptionalCopyBlockState.java:61: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\LootItemKilledByUUIDCondition.java:9: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\LootItemKilledByUUIDCondition.java:29: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\mixin\BeeHiveReleaseEventMixin.java:6: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\mixin\BeeHiveReleaseEventMixin.java:27: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\mixin\BeeHiveReleaseEventMixin.java:27: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\ColorUtil.java:4: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\client\screen\AbstractUpgradeableContainerScreen.java:22: error: cannot assign a value to final variable imageWidth
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\client\screen\AbstractUpgradeableContainerScreen.java:25: error: method does not override or implement a method from a supertype
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\client\screen\AbstractUpgradeableContainerScreen.java:27: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\client\screen\AbstractUpgradeableContainerScreen.java:42: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\container\AbstractContainer.java:50: error: items has private access in Inventory
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:39: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:193: error: method does not override or implement a method from a supertype
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:210: error: method does not override or implement a method from a supertype
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:213: error: incompatible types: Optional<Integer> cannot be converted to int
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:214: error: incompatible types: Optional<Integer> cannot be converted to int
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:215: error: incompatible types: Optional<Long> cannot be converted to long
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:216: error: incompatible types: Optional<Long> cannot be converted to long
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:216: error: incompatible types: Optional<Long> cannot be converted to long
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:218: error: bad operand types for binary operator '<'
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:219: error: incompatible types: Optional<Long> cannot be converted to long
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\block\entity\TickingBlockEntity.java:33: error: isClientSide has private access in Level
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\condition\LazyCondition.java:11: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\item\AbstractUpgradeItem.java:24: error: isClientSide has private access in Level
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\item\FilterUpgradeItem.java:66: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\item\FilterUpgradeItem.java:70: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\recipe\TagOutputRecipe.java:82: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\recipe\TagOutputRecipe.java:106: error: incompatible types: Optional<Reference<Fluid>> cannot be converted to Fluid
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\recipe\TagOutputRecipe.java:111: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\recipe\TagOutputRecipe.java:149: error: incompatible types: inference variable T has incompatible bounds
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\recipe\TagOutputRecipe.java:154: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\recipe\TripleOutputRecipe.java:91: error: method does not override or implement a method from a supertype
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\common\recipe\TripleOutputRecipe.java:96: error: method does not override or implement a method from a supertype
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\crafting\condition\FluidTagEmptyCondition.java:34: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\datagen\BiomeModifierProvider.java:48: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\condition\OptionalCopyBlockState.java:29: error: OptionalCopyBlockState is not abstract and does not override abstract method codec() in LootItemConditionalFunction
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\condition\OptionalCopyBlockState.java:56: error: codec() in OptionalCopyBlockState cannot override codec() in LootItemConditionalFunction
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\condition\OptionalCopyBlockState.java:67: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\ContainerContentsModifier.java:33: error: no suitable method found for apply(Instance<ContainerContentsModifier>,ContainerC[...]::new)
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\ContainerContentsModifier.java:41: error: constructor LootModifier in class LootModifier cannot be applied to given types;
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\IngredientModifier.java:28: error: no suitable method found for apply(Instance<IngredientModifier>,Ingredient[...]::new)
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\IngredientModifier.java:35: error: constructor LootModifier in class LootModifier cannot be applied to given types;
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\ItemLootModifier.java:25: error: no suitable method found for apply(Instance<ItemLootModifier>,ItemLootMo[...]::new)
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\ItemLootModifier.java:31: error: constructor LootModifier in class LootModifier cannot be applied to given types;
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\LootItemKilledByUUIDCondition.java:35: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\LootItemKilledByUUIDCondition.java:36: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\LootItemKilledByUUIDCondition.java:36: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\OptionalLootItem.java:20: error: OptionalLootItem is not abstract and does not override abstract method codec() in LootPoolSingletonContainer
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\OptionalLootItem.java:37: error: codec() in OptionalLootItem cannot override codec() in LootPoolSingletonContainer
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\OptionalLootItem.java:24: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\WeightedIngredientModifier.java:31: error: no suitable method found for apply(Instance<WeightedIngredientModifier>,WeightedIn[...]::new)
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\loot\WeightedIngredientModifier.java:38: error: constructor LootModifier in class LootModifier cannot be applied to given types;
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\ColorUtil.java:41: error: package FastColor does not exist
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:34: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:38: error: invalid method reference
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:39: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:61: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:61: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:62: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:64: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:78: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:109: error: invalid method reference
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\FluidContainerUtil.java:117: error: cannot find symbol
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\harvest\MinecraftHarvester.java:64: error: random has protected access in Level
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\harvest\MinecraftHarvester.java:65: error: no suitable method found for getCloneItemStack(Level,BlockPos,BlockState)
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\harvest\MinecraftHarvester.java:68: error: random has protected access in Level
+D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiFluidTank.java:90: error: cannot find symbol
+  D:\projects\productivelib\src\main\java\cy\jdkdigital\productivelib\util\MultiBlockDetector.java:19: error: cannot find symbol

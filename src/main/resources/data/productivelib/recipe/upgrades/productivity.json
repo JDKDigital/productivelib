@@ -6,18 +6,10 @@
     "CHC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_base"
-    },
-    "H": {
-      "item": "minecraft:honey_block"
-    },
-    "C": {
-      "tag": "c:storage_blocks/honeycombs"
-    },
-    "D": {
-      "tag": "c:fragments/draconic"
-    }
+    "B": "productivelib:upgrade_base",
+    "H": "minecraft:honey_block",
+    "C": "#c:storage_blocks/honeycombs",
+    "D": "#c:fragments/draconic"
   },
   "result": {
     "id": "productivelib:upgrade_productivity"

@@ -6,18 +6,10 @@
     "CHC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_base"
-    },
-    "S": {
-      "item": "minecraft:diamond_sword"
-    },
-    "H": {
-      "item": "minecraft:honey_bottle"
-    },
-    "C": {
-      "tag": "c:storage_blocks/honeycombs"
-    }
+    "B": "productivelib:upgrade_base",
+    "S": "minecraft:diamond_sword",
+    "H": "minecraft:honey_bottle",
+    "C": "#c:storage_blocks/honeycombs"
   },
   "result": {
     "id": "productivelib:upgrade_gene_sampler"

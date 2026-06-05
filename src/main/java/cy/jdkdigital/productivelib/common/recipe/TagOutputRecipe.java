@@ -8,7 +8,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,7 +51,7 @@ public abstract class TagOutputRecipe
     }
 
     private static ItemStack getPreferredItemByMod(Ingredient ingredient) {
-        List<ItemStack> stacks = Arrays.asList(ingredient.getItems());
+        List<ItemStack> stacks = ingredient.items().map(ItemStack::new).toList();
         return getPreferredItemByMod(stacks);
     }
 
@@ -60,7 +60,7 @@ public abstract class TagOutputRecipe
         ItemStack preferredItem = null;
         int currBest = modPreference.size();
         for (ItemStack item : list) {
-            ResourceLocation rl = BuiltInRegistries.ITEM.getKey(item.getItem());
+            Identifier rl = BuiltInRegistries.ITEM.getKey(item.getItem());
             if (!rl.equals(BuiltInRegistries.ITEM.getDefaultKey())) {
                 String modId = rl.getNamespace();
                 int priority = 100;
@@ -79,11 +79,12 @@ public abstract class TagOutputRecipe
     public static FluidStack getPreferredFluidStackByMod(SizedFluidIngredient fluidIngredient) {
         FluidStack bestFluid = FluidStack.EMPTY;
         int currBest = 100;
-        for (FluidStack stack : fluidIngredient.getFluids()) {
+        for (Holder<Fluid> holder : fluidIngredient.ingredient().fluids()) {
+            FluidStack stack = new FluidStack(holder, fluidIngredient.amount());
             if (bestFluid.isEmpty()) {
                 bestFluid = stack;
             } else {
-                ResourceLocation rl = BuiltInRegistries.FLUID.getKey(stack.getFluid());
+                Identifier rl = BuiltInRegistries.FLUID.getKey(stack.getFluid());
                 if (!rl.equals(BuiltInRegistries.FLUID.getDefaultKey())) {
                     String modId = rl.getNamespace();
                     int priority = currBest;
@@ -103,13 +104,13 @@ public abstract class TagOutputRecipe
 
     public static Fluid getPreferredFluidByMod(String fluidName) {
         // Try loading from fluid registry
-        Fluid preferredFluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(fluidName));
+        Fluid preferredFluid = BuiltInRegistries.FLUID.getOptional(Identifier.parse(fluidName)).orElse(Fluids.EMPTY);
 
         // Try loading fluid from fluid tag
         if (preferredFluid.equals(Fluids.EMPTY)) {
             try {
-                HolderSet.Named<Fluid> fluidTag = BuiltInRegistries.FLUID.getOrCreateTag(TagKey.create(Registries.FLUID, ResourceLocation.parse(fluidName)));
-                if (fluidTag.size() > 0) {
+                var fluidTag = BuiltInRegistries.FLUID.get(TagKey.create(Registries.FLUID, Identifier.parse(fluidName))).orElse(null);
+                if (fluidTag != null && fluidTag.size() > 0) {
                     int currBest = 100;
                     for (Holder<Fluid> fluidHolder: fluidTag.stream().toList()) {
                         Fluid fluid = fluidHolder.value();
@@ -121,7 +122,7 @@ public abstract class TagOutputRecipe
                             continue;
                         }
 
-                        ResourceLocation rl = BuiltInRegistries.FLUID.getKey(fluid);
+                        Identifier rl = BuiltInRegistries.FLUID.getKey(fluid);
                         if (!rl.equals(BuiltInRegistries.FLUID.getDefaultKey())) {
                             String modId = rl.getNamespace();
                             int priority = currBest;
@@ -146,13 +147,13 @@ public abstract class TagOutputRecipe
 
     public static List<Fluid> getAllFluidsFromName(String fluidName) {
         // Try loading from fluid registry
-        List<Fluid> fluids = Collections.singletonList(BuiltInRegistries.FLUID.get(ResourceLocation.parse(fluidName)));
+        List<Fluid> fluids = Collections.singletonList(BuiltInRegistries.FLUID.getOptional(Identifier.parse(fluidName)).orElse(Fluids.EMPTY));
 
         // Try loading fluid from fluid tag
         if (fluids.get(0).equals(Fluids.EMPTY)) {
             try {
-                HolderSet.Named<Fluid> fluidTag = BuiltInRegistries.FLUID.getOrCreateTag(TagKey.create(Registries.FLUID, ResourceLocation.parse(fluidName)));
-                if (fluidTag.size() > 0) {
+                var fluidTag = BuiltInRegistries.FLUID.get(TagKey.create(Registries.FLUID, Identifier.parse(fluidName))).orElse(null);
+                if (fluidTag != null && fluidTag.size() > 0) {
                     return fluidTag.stream().map(Holder::value).toList();
                 }
             } catch (Exception e) {

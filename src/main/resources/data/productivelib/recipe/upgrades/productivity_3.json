@@ -6,15 +6,9 @@
     "CEC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_simulator"
-    },
-    "E": {
-      "item": "minecraft:echo_shard"
-    },
-    "C": {
-      "item": "productivelib:upgrade_productivity_2"
-    }
+    "B": "productivelib:upgrade_simulator",
+    "E": "minecraft:echo_shard",
+    "C": "productivelib:upgrade_productivity_2"
   },
   "result": {
     "id": "productivelib:upgrade_productivity_3"

@@ -1,18 +1,20 @@
 package cy.jdkdigital.productivelib.common.block.entity;
 
-import cy.jdkdigital.productivelib.util.MultiFluidTank;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.EnergyStorage;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 public abstract class CapabilityBlockEntity extends AbstractBlockEntity implements ICapabilityBlockEntity, Nameable
 {
@@ -31,78 +33,94 @@ public abstract class CapabilityBlockEntity extends AbstractBlockEntity implemen
     }
 
     @Override
-    public IItemHandler getItemHandler() {
+    public ResourceHandler<ItemResource> getItemHandler() {
         return null;
     }
     @Override
-    public EnergyStorage getEnergyHandler() {
+    public EnergyHandler getEnergyHandler() {
         return null;
     }
     @Override
-    public IFluidHandler getFluidHandler() {
+    public ResourceHandler<FluidResource> getFluidHandler() {
         return null;
     }
 
     @Override
-    public void savePacketNBT(CompoundTag tag, HolderLookup.Provider provider) {
-        super.savePacketNBT(tag, provider);
-        IItemHandler invHandler = getItemHandler();
-        if (invHandler instanceof ItemStackHandler serializable) {
-            tag.put("inv", serializable.serializeNBT(provider));
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (this.level == null) {
+            return;
         }
-
-        EnergyStorage energyHandler = getEnergyHandler();
-        if (energyHandler != null) {
-            tag.put("energy", energyHandler.serializeNBT(provider));
+        ResourceHandler<ItemResource> handler = getItemHandler();
+        if (handler != null) {
+            for (int slot = 0; slot < handler.size(); ++slot) {
+                ItemStack stack = ItemUtil.getStack(handler, slot);
+                if (!stack.isEmpty()) {
+                    Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), stack);
+                }
+            }
         }
-
-        IFluidHandler fluidHandler = getFluidHandler();
-        if (fluidHandler instanceof FluidTank fluidTank) {
-            CompoundTag nbt = new CompoundTag();
-            fluidTank.writeToNBT(provider, nbt);
-            tag.put("fluid", nbt);
-        } else if (fluidHandler instanceof MultiFluidTank fluidTank) {
-            tag.put("fluid", fluidTank.serializeNBT(provider));
-        }
-
-        if (this instanceof IUpgradeableBlockEntity) {
-            IItemHandler upgradeHandler = ((IUpgradeableBlockEntity) this).getUpgradeHandler();
-            if (upgradeHandler instanceof ItemStackHandler serializable) {
-                tag.put("upgrades", serializable.serializeNBT(provider));
+        if (this instanceof IUpgradeableBlockEntity upgradeable) {
+            ResourceHandler<ItemResource> upgradeHandler = upgradeable.getUpgradeHandler();
+            if (upgradeHandler != null) {
+                for (int slot = 0; slot < upgradeHandler.size(); ++slot) {
+                    ItemStack stack = ItemUtil.getStack(upgradeHandler, slot);
+                    if (!stack.isEmpty()) {
+                        Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), stack);
+                    }
+                }
             }
         }
     }
 
     @Override
-    public void loadPacketNBT(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadPacketNBT(tag, provider);
-        if (tag.contains("inv")) {
-            IItemHandler invHandler = getItemHandler();
-            if (invHandler instanceof ItemStackHandler serializable) {
-                serializable.deserializeNBT(provider, tag.getCompound("inv"));
-            }
+    public void savePacketNBT(ValueOutput output) {
+        super.savePacketNBT(output);
+        ResourceHandler<ItemResource> invHandler = getItemHandler();
+        if (invHandler instanceof ValueIOSerializable serializable) {
+            output.putChild("inv", serializable);
         }
 
-        if (tag.contains("energy")) {
-            EnergyStorage energyHandler = getEnergyHandler();
-            if (energyHandler != null) {
-                energyHandler.deserializeNBT(provider, tag.get("energy"));
-            }
+        EnergyHandler energyHandler = getEnergyHandler();
+        if (energyHandler instanceof ValueIOSerializable serializable) {
+            output.putChild("energy", serializable);
         }
 
-        IFluidHandler fluidHandler = getFluidHandler();
-        if (tag.contains("fluid")) {
-            if (fluidHandler instanceof FluidTank fluidTank) {
-                fluidTank.readFromNBT(provider, tag.getCompound("fluid"));
-            } else if (fluidHandler instanceof MultiFluidTank fluidTank) {
-                fluidTank.deserializeNBT(provider, tag.get("fluid"));
-            }
+        ResourceHandler<FluidResource> fluidHandler = getFluidHandler();
+        if (fluidHandler instanceof ValueIOSerializable serializable) {
+            output.putChild("fluid", serializable);
         }
 
-        if (tag.contains("upgrades") && this instanceof IUpgradeableBlockEntity) {
-            IItemHandler upgradeHandler = ((IUpgradeableBlockEntity) this).getUpgradeHandler();
-            if (upgradeHandler instanceof ItemStackHandler serializable) {
-                serializable.deserializeNBT(provider, tag.getCompound("upgrades"));
+        if (this instanceof IUpgradeableBlockEntity upgradeable) {
+            ResourceHandler<ItemResource> upgradeHandler = upgradeable.getUpgradeHandler();
+            if (upgradeHandler instanceof ValueIOSerializable serializable) {
+                output.putChild("upgrades", serializable);
+            }
+        }
+    }
+
+    @Override
+    public void loadPacketNBT(ValueInput input) {
+        super.loadPacketNBT(input);
+        ResourceHandler<ItemResource> invHandler = getItemHandler();
+        if (invHandler instanceof ValueIOSerializable serializable) {
+            input.readChild("inv", serializable);
+        }
+
+        EnergyHandler energyHandler = getEnergyHandler();
+        if (energyHandler instanceof ValueIOSerializable serializable) {
+            input.readChild("energy", serializable);
+        }
+
+        ResourceHandler<FluidResource> fluidHandler = getFluidHandler();
+        if (fluidHandler instanceof ValueIOSerializable serializable) {
+            input.readChild("fluid", serializable);
+        }
+
+        if (this instanceof IUpgradeableBlockEntity upgradeable) {
+            ResourceHandler<ItemResource> upgradeHandler = upgradeable.getUpgradeHandler();
+            if (upgradeHandler instanceof ValueIOSerializable serializable) {
+                input.readChild("upgrades", serializable);
             }
         }
     }

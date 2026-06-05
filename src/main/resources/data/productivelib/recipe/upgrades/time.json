@@ -6,15 +6,9 @@
     "CHC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_base"
-    },
-    "H": {
-      "item": "minecraft:clock"
-    },
-    "C": {
-      "tag": "c:storage_blocks/honeycombs"
-    }
+    "B": "productivelib:upgrade_base",
+    "H": "minecraft:clock",
+    "C": "#c:storage_blocks/honeycombs"
   },
   "result": {
     "id": "productivelib:upgrade_time"

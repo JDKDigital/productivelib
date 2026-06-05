@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 import org.jetbrains.annotations.NotNull;
@@ -31,8 +32,8 @@ public class IngredientModifier extends LootModifier
     private final float chance;
     private final boolean replace;
 
-    public IngredientModifier(LootItemCondition[] conditionsIn, Ingredient addition, float chance, boolean replace) {
-        super(conditionsIn);
+    public IngredientModifier(LootItemCondition[] conditionsIn, int priority, Ingredient addition, float chance, boolean replace) {
+        super(conditionsIn, priority);
         this.addition = addition;
         this.chance = chance;
         this.replace = replace;
@@ -45,8 +46,16 @@ public class IngredientModifier extends LootModifier
             if (replace && !generatedLoot.isEmpty()) {
                 generatedLoot.removeFirst();
             }
-            Arrays.stream(addition.getItems()).forEach(itemStack -> {
-                generatedLoot.add(itemStack.copy());
+            // For DataComponentIngredient (component-bound items like configurable bee spawn eggs),
+            // the components define the item's identity. A bare new ItemStack(holder) loses them
+            // and produces a blank base item.
+            DataComponentIngredient componentBound = addition.getCustomIngredient() instanceof DataComponentIngredient dci ? dci : null;
+            addition.items().forEach(holder -> {
+                ItemStack stack = new ItemStack(holder);
+                if (componentBound != null) {
+                    stack.applyComponents(componentBound.components());
+                }
+                generatedLoot.add(stack);
             });
         }
         return generatedLoot;

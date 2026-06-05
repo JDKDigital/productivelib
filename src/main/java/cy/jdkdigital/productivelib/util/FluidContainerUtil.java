@@ -1,119 +1,107 @@
 package cy.jdkdigital.productivelib.util;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.gui.GuiGraphics;
+import cy.jdkdigital.productivelib.client.FluidRenderHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import org.joml.Matrix4f;
 
+/**
+ * GUI helpers for drawing fluid bars. 26.1 removed the legacy fluid GUI rendering path; this util
+ * goes through the new {@link GuiGraphicsExtractor} {@code fill}/{@code blitSprite} APIs and reads
+ * the fluid model for sprite + tint so modded fluids render correctly.
+ */
 public class FluidContainerUtil
 {
-    private static float getRed(int color) {
-        return (float) (color >> 16 & 255) / 255.0F;
+    public static void bindTexture(Identifier texture) {
+        // No-op: legacy hook kept for binary compatibility with downstream mods. 26.1 routes
+        // texture binding through the GuiGraphicsExtractor blit/blitSprite pipeline.
     }
 
-    private static float getGreen(int color) {
-        return (float) (color >> 8 & 255) / 255.0F;
-    }
-
-    private static float getBlue(int color) {
-        return (float) (color & 255) / 255.0F;
-    }
-
-    private static float getAlpha(int color) {
-        return (float) (color >> 24 & 255) / 255.0F;
-    }
-
-    public static void setColors(int color) {
-        RenderSystem.setShaderColor(getRed(color), getGreen(color), getBlue(color), getAlpha(color));
-    }
-
-    public static void bindTexture(ResourceLocation texture) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-    }
-
-    public static void renderFluidTank(GuiGraphics matrices, AbstractContainerScreen<?> screen, FluidStack stack, int capacity, int x, int y, int width, int height) {
+    public static void renderFluidTank(GuiGraphicsExtractor matrices, AbstractContainerScreen<?> screen, FluidStack stack, int capacity, int x, int y, int width, int height) {
         renderFluidTank(matrices, screen, stack, stack.getAmount(), capacity, x, y, width, height, 0, 0, 0);
     }
 
-    public static void renderFluidTank(GuiGraphics matrices, AbstractContainerScreen<?> screen, FluidStack stack, int capacity, int x, int y, int width, int height, int depth, int xOffset, int yOffset) {
+    public static void renderFluidTank(GuiGraphicsExtractor matrices, AbstractContainerScreen<?> screen, FluidStack stack, int capacity, int x, int y, int width, int height, int depth, int xOffset, int yOffset) {
         renderFluidTank(matrices, screen, stack, stack.getAmount(), capacity, x, y, width, height, depth, xOffset, yOffset);
     }
 
-    public static void renderFluidTank(GuiGraphics matrices, AbstractContainerScreen<?> screen, FluidStack stack, int amount, int capacity, int x, int y, int width, int height, int depth, int xOffset, int yOffset) {
-        if(!stack.isEmpty() && capacity > 0) {
-            int maxY = y + height;
-            int fluidHeight = Math.min(height * amount / capacity, height);
-            renderTiledFluid(matrices, screen, stack, x + xOffset, maxY - fluidHeight + yOffset, width, fluidHeight, depth);
+    public static void renderFluidTank(GuiGraphicsExtractor matrices, AbstractContainerScreen<?> screen, FluidStack stack, int amount, int capacity, int x, int y, int width, int height, int depth, int xOffset, int yOffset) {
+        if (stack.isEmpty() || capacity <= 0 || amount <= 0) {
+            return;
         }
+        int fluidHeight = Math.min(height * amount / capacity, height);
+        int startX = screen.getLeftPos() + x + xOffset;
+        int startY = screen.getTopPos() + y + (height - fluidHeight) + yOffset;
+        int color = getFluidColor(stack);
+        matrices.fill(startX, startY, startX + width, startY + fluidHeight, color);
     }
 
-    public static void renderTiledFluid(GuiGraphics matrices, AbstractContainerScreen<?> screen, FluidStack stack, int x, int y, int width, int height, int depth) {
-        if (!stack.isEmpty()) {
-            var attributes = IClientFluidTypeExtensions.of(stack.getFluid());
-            TextureAtlasSprite fluidSprite = screen.getMinecraft().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(attributes.getStillTexture());
-            setColors(attributes.getTintColor());
-            renderTiledTextureAtlas(matrices, screen, fluidSprite, x, y, width, height, depth, false);
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+    /**
+     * Tile the fluid's still-sprite across {@code width}x{@code height} starting at GUI-local
+     * {@code (x, y)}, filling from the bottom up. The sprite is drawn at its native pixel size and
+     * edge tiles are CROPPED via the sub-region {@code blitSprite} overload — never stretched — so
+     * a tank whose width/height isn't a multiple of the sprite size doesn't squash the texture.
+     */
+    public static void renderTiledFluid(GuiGraphicsExtractor matrices, AbstractContainerScreen<?> screen, FluidStack stack, int amount, int capacity, int x, int y, int width, int height) {
+        if (stack.isEmpty() || capacity <= 0 || amount <= 0) {
+            return;
         }
-    }
+        @SuppressWarnings("deprecation")
+        Identifier atlas = TextureAtlas.LOCATION_BLOCKS;
+        Identifier stillTexture = FluidRenderHelper.stillSprite(stack).contents().name();
+        TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().get(new SpriteId(atlas, stillTexture));
+        int tint = FluidRenderHelper.fluidTint(stack);
+        int filledHeight = Math.min(height * amount / capacity, height);
+        int startX = screen.getLeftPos() + x;
+        int bottomY = screen.getTopPos() + y + height;
 
-    public static void renderTiledTextureAtlas(GuiGraphics matrices, AbstractContainerScreen<?> screen, TextureAtlasSprite sprite, int x, int y, int width, int height, int depth, boolean upsideDown) {
-        // start drawing sprites
-        bindTexture(sprite.atlasLocation());
+        int topY = bottomY - filledHeight;
+        int spriteW = Math.max(1, sprite.contents().width());
+        int spriteH = Math.max(1, sprite.contents().height());
 
-        int spriteHeight = sprite.contents().height();
-        int spriteWidth = sprite.contents().width();
-        // tile vertically
-        int startX = x + screen.getGuiLeft();
-        int startY = y + screen.getGuiTop();
-
-        Matrix4f matrix = matrices.pose().last().pose();
-
-        final int xTileCount = width / spriteWidth;
-        final int xRemainder = width - (xTileCount * spriteWidth);
-        final long yTileCount = height / spriteHeight;
-        final long yRemainder = height - (yTileCount * spriteHeight);
-
-        for (int xTile = 0; xTile <= xTileCount; xTile++) {
-            for (int yTile = 0; yTile <= yTileCount; yTile++) {
-                int widthLeft = (xTile == xTileCount) ? xRemainder : spriteWidth;
-                long heightLeft = (yTile == yTileCount) ? yRemainder : spriteHeight;
-                int x2 = startX + (xTile * spriteWidth);
-                int y2 = startY + height - ((yTile + 1) * spriteHeight);
-                if (widthLeft > 0 && heightLeft > 0) {
-                    long maskTop = spriteHeight - heightLeft;
-                    int maskRight = spriteWidth - widthLeft;
-
-                    drawTextureWithMasking(matrix, x2, y2, sprite, maskTop, maskRight, 100);
-                }
+        // Scissor-clip to the filled rectangle, then tile full native-size sprites from the bottom-left.
+        // Overflow past the top waterline and the right edge is clipped, so partial edges crop instead
+        // of squashing (the sub-region blitSprite overload only accepts GUI-set Identifiers, not a
+        // block-atlas TextureAtlasSprite).
+        matrices.enableScissor(startX, topY, startX + width, bottomY);
+        for (int py = bottomY - spriteH; py > topY - spriteH; py -= spriteH) {
+            for (int px = startX; px < startX + width; px += spriteW) {
+                matrices.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, px, py, spriteW, spriteH, tint);
             }
         }
+        matrices.disableScissor();
     }
 
-    private static void drawTextureWithMasking(Matrix4f matrix, float xCoord, float yCoord, TextureAtlasSprite textureSprite, long maskTop, long maskRight, float zLevel) {
-        float uMin = textureSprite.getU0();
-        float uMax = textureSprite.getU1();
-        float vMin = textureSprite.getV0();
-        float vMax = textureSprite.getV1();
-        uMax = uMax - (maskRight / 16F * (uMax - uMin));
-        vMax = vMax - (maskTop / 16F * (vMax - vMin));
+    /**
+     * ARGB color used to render the fluid in GUIs. Reads from the fluid model's tint source so
+     * modded fluids paint with their canonical colour; falls back to a hard-coded value for
+     * water/lava (always-valid, even before the model manager is ready).
+     */
+    public static int getFluidColor(FluidStack stack) {
+        Fluid fluid = stack.getFluid();
+        if (fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER) {
+            return 0xFF3F76E4;
+        }
+        if (fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA) {
+            return 0xFFCF6E1A;
+        }
+        try {
+            return FluidRenderHelper.fluidTint(stack);
+        } catch (Exception e) {
+            return 0xFF7A9BD8;
+        }
+    }
 
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.addVertex(matrix, xCoord, yCoord + 16, zLevel).setUv(uMin, vMax);
-        bufferBuilder.addVertex(matrix, xCoord + 16 - maskRight, yCoord + 16, zLevel).setUv(uMax, vMax);
-        bufferBuilder.addVertex(matrix, xCoord + 16 - maskRight, yCoord + maskTop, zLevel).setUv(uMax, vMin);
-        bufferBuilder.addVertex(matrix, xCoord, yCoord + maskTop, zLevel).setUv(uMin, vMin);
-        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
+    /** Convenience overload for legacy callers. */
+    public static int getFluidColor(Fluid fluid) {
+        return getFluidColor(new FluidStack(fluid, 1));
     }
 }

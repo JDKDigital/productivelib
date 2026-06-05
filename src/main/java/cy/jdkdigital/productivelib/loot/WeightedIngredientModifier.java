@@ -34,8 +34,8 @@ public class WeightedIngredientModifier extends LootModifier
     private final float chance;
     private final boolean replace;
 
-    public WeightedIngredientModifier(LootItemCondition[] conditionsIn, List<WeightedIngredient> additions, float chance, boolean replace) {
-        super(conditionsIn);
+    public WeightedIngredientModifier(LootItemCondition[] conditionsIn, int priority, List<WeightedIngredient> additions, float chance, boolean replace) {
+        super(conditionsIn, priority);
         this.additions = additions;
         this.chance = chance;
         this.replace = replace;
@@ -75,9 +75,7 @@ public class WeightedIngredientModifier extends LootModifier
                 }
 
                 if (addition != null) {
-                    Arrays.stream(addition.getItems()).forEach(itemStack -> {
-                        generatedLoot.add(itemStack.copy());
-                    });
+                    addition.items().forEach(holder -> generatedLoot.add(new ItemStack(holder)));
                 }
             }
         }

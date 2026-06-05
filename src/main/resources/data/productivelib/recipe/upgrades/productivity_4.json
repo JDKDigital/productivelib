@@ -6,15 +6,9 @@
     "CEC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_block"
-    },
-    "E": {
-      "item": "minecraft:heart_of_the_sea"
-    },
-    "C": {
-      "item": "productivelib:upgrade_productivity_3"
-    }
+    "B": "productivelib:upgrade_block",
+    "E": "minecraft:heart_of_the_sea",
+    "C": "productivelib:upgrade_productivity_3"
   },
   "result": {
     "id": "productivelib:upgrade_productivity_4"

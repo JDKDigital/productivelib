@@ -6,21 +6,11 @@
     "CWC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_base"
-    },
-    "P": {
-      "item": "minecraft:comparator"
-    },
-    "C": {
-      "tag": "c:storage_blocks/honeycombs"
-    },
-    "W": {
-      "item": "minecraft:writable_book"
-    },
-    "R": {
-      "tag": "c:dusts/redstone"
-    }
+    "B": "productivelib:upgrade_base",
+    "P": "minecraft:comparator",
+    "C": "#c:storage_blocks/honeycombs",
+    "W": "minecraft:writable_book",
+    "R": "#c:dusts/redstone"
   },
   "result": {
     "id": "productivelib:upgrade_entity_filter"

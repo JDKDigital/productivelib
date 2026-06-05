@@ -6,15 +6,9 @@
     "CHC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_base"
-    },
-    "H": {
-      "tag": "c:storage_blocks/iron"
-    },
-    "C": {
-      "tag": "c:storage_blocks/honeycombs"
-    }
+    "B": "productivelib:upgrade_base",
+    "H": "#c:storage_blocks/iron",
+    "C": "#c:storage_blocks/honeycombs"
   },
   "result": {
     "id": "productivelib:upgrade_range"

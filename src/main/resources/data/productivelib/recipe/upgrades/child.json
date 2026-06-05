@@ -6,15 +6,9 @@
     "CHC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_base"
-    },
-    "H": {
-      "tag": "minecraft:flowers"
-    },
-    "C": {
-      "tag": "c:storage_blocks/honeycombs"
-    }
+    "B": "productivelib:upgrade_base",
+    "H": "#minecraft:flowers",
+    "C": "#c:storage_blocks/honeycombs"
   },
   "result": {
     "id": "productivelib:upgrade_child"

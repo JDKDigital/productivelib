@@ -17,8 +17,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -54,18 +53,18 @@ public class OptionalCopyBlockState extends LootItemConditionalFunction
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public MapCodec<? extends LootItemConditionalFunction> codec() {
         return ProductiveLib.OPTIONAL_BLOCK_STATE_PROPERTY.get();
     }
 
     @Override
-    public Set<LootContextParam<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.BLOCK_STATE);
     }
 
     @Override
     protected ItemStack run(ItemStack itemStack, LootContext p_80061_) {
-        BlockState blockstate = p_80061_.getParamOrNull(LootContextParams.BLOCK_STATE);
+        BlockState blockstate = p_80061_.getOptionalParameter(LootContextParams.BLOCK_STATE);
         if (blockstate != null) {
             itemStack.update(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY, stateProperties -> {
                 for (Property<?> property : this.properties) {

@@ -9,7 +9,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -21,7 +20,7 @@ public class OptionalLootItem extends LootPoolSingletonContainer
 {
     public static final MapCodec<OptionalLootItem> CODEC = RecordCodecBuilder.mapCodec(
             builder -> builder.group(
-                    BuiltInRegistries.ITEM.holderByNameCodec().fieldOf("name").orElse(ItemStack.EMPTY.getItemHolder()).forGetter(optionalLootItem -> optionalLootItem.item))
+                    BuiltInRegistries.ITEM.holderByNameCodec().fieldOf("name").orElse(net.minecraft.world.item.Items.AIR.builtInRegistryHolder()).forGetter(optionalLootItem -> optionalLootItem.item))
                     .and(singletonFields(builder))
                     .apply(builder, OptionalLootItem::new)
     );
@@ -33,7 +32,8 @@ public class OptionalLootItem extends LootPoolSingletonContainer
         this.item = item;
     }
 
-    public LootPoolEntryType getType() {
+    @Override
+    public MapCodec<? extends LootPoolSingletonContainer> codec() {
         return ProductiveLib.OPTIONAL_LOOT_ITEM.get();
     }
 

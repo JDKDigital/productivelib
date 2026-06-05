@@ -8,15 +8,14 @@ import cy.jdkdigital.productivelib.common.block.entity.IMultiBlockPeripheralBloc
 import cy.jdkdigital.productivelib.exception.InvalidStructureException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -36,7 +35,7 @@ public class MultiBlockDetector
     public static MultiBlockData detectStructure(Level level, BlockPos controllerPos, TagKey<Block> wallBlocks, @Nullable TagKey<Block> bottomBlocks, @Nullable TagKey<Block> topBlocks, boolean hollow, boolean optionalCorners, boolean uniformBottom, int maxVolume, int maxCirc, int maxHeight) throws InvalidStructureException {
         // Controller can be placed in any part of the structure wall, so we need to go up to the top first. Top is any valid structure block above the controller
         BlockPos top = controllerPos.mutable();
-        while (top.getY() < level.getMaxBuildHeight() && level.getBlockState(top.above()).is(wallBlocks)) {
+        while (top.getY() < level.getMaxY() && level.getBlockState(top.above()).is(wallBlocks)) {
             top = top.above();
         }
 
@@ -174,7 +173,7 @@ public class MultiBlockDetector
         throw new InvalidStructureException(pointer.immutable());
     }
 
-    public static final class MultiBlockData implements INBTSerializable
+    public static final class MultiBlockData implements ValueIOSerializable
     {
         private BlockPos controllerPos;
         private Pair<BlockPos, BlockPos> topCorners;
@@ -191,35 +190,32 @@ public class MultiBlockDetector
         }
 
         @Override
-        public Tag serializeNBT(HolderLookup.Provider provider) {
-            CompoundTag tag = new CompoundTag();
-            tag.putInt("height", height());
-            tag.putInt("volume", volume());
-            tag.putLong("controller", controllerPos().asLong());
-            tag.putLong("corner1", topCorners().getFirst().asLong());
-            tag.putLong("corner2", topCorners().getSecond().asLong());
-            tag.putInt("peripheral_count", peripherals().size());
+        public void serialize(ValueOutput output) {
+            output.putInt("height", height);
+            output.putInt("volume", volume);
+            output.putLong("controller", controllerPos.asLong());
+            output.putLong("corner1", topCorners.getFirst().asLong());
+            output.putLong("corner2", topCorners.getSecond().asLong());
+            output.putInt("peripheral_count", peripherals.size());
             int i = 0;
-            for (BlockPos blockPos : peripherals()) {
-                tag.putLong("p" + i, blockPos.asLong());
+            for (BlockPos blockPos : peripherals) {
+                output.putLong("p" + i, blockPos.asLong());
                 i++;
             }
-            return tag;
         }
 
         @Override
-        public void deserializeNBT(HolderLookup.Provider provider, Tag tag) {
-            if (tag instanceof CompoundTag compoundTag) {
-                this.height = compoundTag.getInt("height");
-                this.volume = compoundTag.getInt("volume");
-                this.controllerPos = BlockPos.of(compoundTag.getLong("controller"));
-                this.topCorners = Pair.of(BlockPos.of(compoundTag.getLong("corner1")), BlockPos.of(compoundTag.getLong("corner2")));
-                List<BlockPos> ps = new ArrayList<>();
-                for (int i = 0; i < compoundTag.getInt("peripheral_count"); i++) {
-                    ps.add(BlockPos.of(compoundTag.getLong("p" + i)));
-                }
-                this.peripherals = ps;
+        public void deserialize(ValueInput input) {
+            this.height = input.getIntOr("height", 0);
+            this.volume = input.getIntOr("volume", 0);
+            this.controllerPos = BlockPos.of(input.getLongOr("controller", 0L));
+            this.topCorners = Pair.of(BlockPos.of(input.getLongOr("corner1", 0L)), BlockPos.of(input.getLongOr("corner2", 0L)));
+            List<BlockPos> ps = new ArrayList<>();
+            int peripheralCount = input.getIntOr("peripheral_count", 0);
+            for (int i = 0; i < peripheralCount; i++) {
+                ps.add(BlockPos.of(input.getLongOr("p" + i, 0L)));
             }
+            this.peripherals = ps;
         }
 
         public BlockPos controllerPos() {
@@ -243,4 +239,3 @@ public class MultiBlockDetector
         }
     }
 }
-

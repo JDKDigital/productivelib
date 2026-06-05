@@ -7,6 +7,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
@@ -20,15 +21,15 @@ public class ItemLootModifier extends LootModifier
     public static final Supplier<MapCodec<ItemLootModifier>> CODEC = Suppliers.memoize(() ->
             RecordCodecBuilder.mapCodec(inst ->
                     codecStart(inst)
-                            .and(ItemStack.CODEC.fieldOf("addition").forGetter(m -> m.addition))
+                            .and(ItemStackTemplate.CODEC.fieldOf("addition").forGetter(m -> m.addition))
                             .and(Codec.FLOAT.fieldOf("chance").orElse(1f).forGetter(m -> m.chance))
                             .apply(inst, ItemLootModifier::new)));
 
-    private final ItemStack addition;
+    private final ItemStackTemplate addition;
     private final float chance;
 
-    public ItemLootModifier(LootItemCondition[] conditionsIn, ItemStack addition, float chance) {
-        super(conditionsIn);
+    public ItemLootModifier(LootItemCondition[] conditionsIn, int priority, ItemStackTemplate addition, float chance) {
+        super(conditionsIn, priority);
         this.addition = addition;
         this.chance = chance;
     }
@@ -37,7 +38,7 @@ public class ItemLootModifier extends LootModifier
     @Override
     protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         if (context.getRandom().nextFloat() <= chance) {
-            generatedLoot.add(addition);
+            generatedLoot.add(addition.create());
         }
         return generatedLoot;
     }

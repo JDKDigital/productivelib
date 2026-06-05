@@ -3,11 +3,10 @@ package cy.jdkdigital.productivelib.datagen;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
-import cpw.mods.util.LambdaExceptionUtils;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 
 import java.nio.file.Path;
@@ -41,16 +40,15 @@ public abstract class BiomeModifierProvider implements DataProvider
         start();
 
         Path modifierFolderPath = this.output.getOutputFolder(PackOutput.Target.DATA_PACK).resolve(this.modid).resolve("forge/biome_modifier");
-        List<ResourceLocation> entries = new ArrayList<>();
+        List<Identifier> entries = new ArrayList<>();
 
         ImmutableList.Builder<CompletableFuture<?>> futuresBuilder = new ImmutableList.Builder<>();
 
-        toSerialize.forEach(LambdaExceptionUtils.rethrowBiConsumer((name, json) ->
-        {
-            entries.add(ResourceLocation.fromNamespaceAndPath(modid, name));
+        toSerialize.forEach((name, json) -> {
+            entries.add(Identifier.fromNamespaceAndPath(modid, name));
             Path modifierPath = modifierFolderPath.resolve(name + ".json");
             futuresBuilder.add(DataProvider.saveStable(cache, json, modifierPath));
-        }));
+        });
 
         return CompletableFuture.allOf(futuresBuilder.build().toArray(CompletableFuture[]::new));
     }

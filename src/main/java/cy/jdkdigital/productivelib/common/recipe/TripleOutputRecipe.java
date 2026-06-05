@@ -2,24 +2,27 @@ package cy.jdkdigital.productivelib.common.recipe;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
+import java.util.Optional;
+
 public abstract class TripleOutputRecipe implements Recipe<RecipeInput>
 {
     private final Ingredient input;
-    private final ItemStack output;
-    private final ItemStack secondary;
-    private final ItemStack tertiary;
+    private final ItemStackTemplate output;
+    private final Optional<ItemStackTemplate> secondary;
+    private final Optional<ItemStackTemplate> tertiary;
 
-    public TripleOutputRecipe(Ingredient input, ItemStack output, ItemStack secondary, ItemStack tertiary) {
+    public TripleOutputRecipe(Ingredient input, ItemStackTemplate output, Optional<ItemStackTemplate> secondary, Optional<ItemStackTemplate> tertiary) {
         this.input = input;
         this.output = output;
         this.secondary = secondary;
@@ -30,16 +33,28 @@ public abstract class TripleOutputRecipe implements Recipe<RecipeInput>
         return input;
     }
 
-    public ItemStack output() {
+    public ItemStackTemplate outputTemplate() {
         return output;
     }
 
-    public ItemStack secondary() {
+    public Optional<ItemStackTemplate> secondaryTemplate() {
         return secondary;
     }
 
-    public ItemStack tertiary() {
+    public Optional<ItemStackTemplate> tertiaryTemplate() {
         return tertiary;
+    }
+
+    public ItemStack output() {
+        return output.create();
+    }
+
+    public ItemStack secondary() {
+        return secondary.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY);
+    }
+
+    public ItemStack tertiary() {
+        return tertiary.map(ItemStackTemplate::create).orElse(ItemStack.EMPTY);
     }
 
     @Override
@@ -53,61 +68,40 @@ public abstract class TripleOutputRecipe implements Recipe<RecipeInput>
     }
 
     @Override
-    public ItemStack assemble(RecipeInput container, HolderLookup.Provider provider) {
+    public ItemStack assemble(RecipeInput container) {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return false;
+    public ItemStack getResult() {
+        return this.output.create();
     }
 
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return this.output.copy();
+    public static <T extends TripleOutputRecipe> RecipeSerializer<T> createSerializer(Factory<T> constructor) {
+        MapCodec<T> codec = RecordCodecBuilder.mapCodec(
+                builder -> builder.group(
+                                Ingredient.CODEC.fieldOf("input").forGetter(TripleOutputRecipe::input),
+                                ItemStackTemplate.CODEC.fieldOf("output").forGetter(TripleOutputRecipe::outputTemplate),
+                                ItemStackTemplate.CODEC.optionalFieldOf("secondary").forGetter(TripleOutputRecipe::secondaryTemplate),
+                                ItemStackTemplate.CODEC.optionalFieldOf("tertiary").forGetter(TripleOutputRecipe::tertiaryTemplate)
+                        )
+                        .apply(builder, constructor::create)
+        );
+        StreamCodec<RegistryFriendlyByteBuf, T> streamCodec = StreamCodec.composite(
+                Ingredient.CONTENTS_STREAM_CODEC,
+                TripleOutputRecipe::input,
+                ItemStackTemplate.STREAM_CODEC,
+                TripleOutputRecipe::outputTemplate,
+                ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC),
+                TripleOutputRecipe::secondaryTemplate,
+                ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC),
+                TripleOutputRecipe::tertiaryTemplate,
+                constructor::create
+        );
+        return new RecipeSerializer<>(codec, streamCodec);
     }
 
-    public static class Serializer<T extends TripleOutputRecipe> implements RecipeSerializer<T>
-    {
-        private MapCodec<T> CODEC;
-        public StreamCodec<RegistryFriendlyByteBuf, T> STREAM_CODEC;
-
-        public Serializer(Factory<T> constructor) {
-            CODEC = RecordCodecBuilder.mapCodec(
-                    builder -> builder.group(
-                                    Ingredient.CODEC.fieldOf("input").forGetter(TripleOutputRecipe::input),
-                                    ItemStack.CODEC.fieldOf("output").forGetter(TripleOutputRecipe::output),
-                                    ItemStack.OPTIONAL_CODEC.fieldOf("secondary").orElse(ItemStack.EMPTY).forGetter(TripleOutputRecipe::secondary),
-                                    ItemStack.OPTIONAL_CODEC.fieldOf("tertiary").orElse(ItemStack.EMPTY).forGetter(TripleOutputRecipe::tertiary)
-                            )
-                            .apply(builder, constructor::create)
-            );
-            STREAM_CODEC = StreamCodec.composite(
-                    Ingredient.CONTENTS_STREAM_CODEC,
-                    TripleOutputRecipe::input,
-                    ItemStack.STREAM_CODEC,
-                    TripleOutputRecipe::output,
-                    ItemStack.OPTIONAL_STREAM_CODEC,
-                    TripleOutputRecipe::secondary,
-                    ItemStack.OPTIONAL_STREAM_CODEC,
-                    TripleOutputRecipe::tertiary,
-                    constructor::create
-            );
-        }
-
-        @Override
-        public MapCodec<T> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, T> streamCodec() {
-            return STREAM_CODEC;
-        }
-
-        @FunctionalInterface
-        public interface Factory<T extends TripleOutputRecipe> {
-            T create(Ingredient input, ItemStack output, ItemStack secondary, ItemStack tertiary);
-        }
+    @FunctionalInterface
+    public interface Factory<T extends TripleOutputRecipe> {
+        T create(Ingredient input, ItemStackTemplate output, Optional<ItemStackTemplate> secondary, Optional<ItemStackTemplate> tertiary);
     }
 }

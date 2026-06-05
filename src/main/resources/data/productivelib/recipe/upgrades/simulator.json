@@ -6,18 +6,10 @@
     "CAC"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_anti_teleport"
-    },
-    "E": {
-      "tag": "c:ender_pearls"
-    },
-    "A": {
-      "tag": "c:rods/blaze"
-    },
-    "C": {
-      "tag": "c:storage_blocks/honeycombs"
-    }
+    "B": "productivelib:upgrade_base",
+    "E": "#c:ender_pearls",
+    "A": "#c:rods/blaze",
+    "C": "#c:storage_blocks/honeycombs"
   },
   "result": {
     "id": "productivelib:upgrade_simulator"

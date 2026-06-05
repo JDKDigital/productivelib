@@ -6,18 +6,10 @@
     "UHU"
   ],
   "key": {
-    "B": {
-      "item": "productivelib:upgrade_base"
-    },
-    "H": {
-      "item": "minecraft:heart_of_the_sea"
-    },
-    "S": {
-      "tag": "c:nether_stars"
-    },
-    "U": {
-      "item": "productivelib:upgrade_time"
-    }
+    "B": "productivelib:upgrade_base",
+    "H": "minecraft:heart_of_the_sea",
+    "S": "#c:nether_stars",
+    "U": "productivelib:upgrade_time"
   },
   "result": {
     "id": "productivelib:upgrade_time_2"

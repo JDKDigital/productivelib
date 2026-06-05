@@ -12,7 +12,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -47,7 +48,7 @@ public abstract class AbstractContainer<T extends ICapabilityBlockEntity> extend
             final ItemStack slotStack = slot.getItem();
             returnStack = slotStack.copy();
 
-            final int containerSlots = this.slots.size() - player.getInventory().items.size();
+            final int containerSlots = this.slots.size() - player.getInventory().getNonEquipmentItems().size();
 
             // Move from container to player inventory.
             if (index < containerSlots) {
@@ -85,7 +86,7 @@ public abstract class AbstractContainer<T extends ICapabilityBlockEntity> extend
 
     protected int addSlotRange(Container handler, int index, int x, int y, int amount, int dx) {
         for (int i = 0; i < amount; i++) {
-            if (handler instanceof InventoryHandlerHelper.BlockEntityItemStackHandler stackHandler && index < stackHandler.getSlots()) {
+            if (handler instanceof InventoryHandlerHelper.BlockEntityItemStackHandler stackHandler && index < stackHandler.size()) {
                 addSlot(new ManualSlotItemHandler(stackHandler, index, x, y));
             } else {
                 addSlot(new Slot(handler, index, x, y));
@@ -96,9 +97,9 @@ public abstract class AbstractContainer<T extends ICapabilityBlockEntity> extend
         return index;
     }
 
-    protected int addSlotRange(IItemHandler handler, int index, int x, int y, int amount, int dx) {
+    protected int addSlotRange(ResourceHandler<ItemResource> handler, int index, int x, int y, int amount, int dx) {
         for (int i = 0; i < amount; i++) {
-            if (handler instanceof InventoryHandlerHelper.BlockEntityItemStackHandler stackHandler && index < stackHandler.getSlots()) {
+            if (handler instanceof InventoryHandlerHelper.BlockEntityItemStackHandler stackHandler && index < stackHandler.size()) {
                 addSlot(new ManualSlotItemHandler(stackHandler, index, x, y));
             }
             x += dx;
@@ -114,7 +115,7 @@ public abstract class AbstractContainer<T extends ICapabilityBlockEntity> extend
         }
     }
 
-    protected void addSlotBox(IItemHandler handler, int startIndex, int x, int y, int horAmount, int dx, int verAmount, int dy) {
+    protected void addSlotBox(ResourceHandler<ItemResource> handler, int startIndex, int x, int y, int horAmount, int dx, int verAmount, int dy) {
         for (int j = 0; j < verAmount; j++) {
             startIndex = addSlotRange(handler, startIndex, x, y, horAmount, dx);
             y += dy;

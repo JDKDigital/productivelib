@@ -1,12 +1,13 @@
 package cy.jdkdigital.productivelib.common.block.entity;
 
-import net.neoforged.neoforge.energy.EnergyStorage;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public interface ICapabilityBlockEntity
 {
-    public IItemHandler getItemHandler();
-    public EnergyStorage getEnergyHandler();
-    public IFluidHandler getFluidHandler();
+    public ResourceHandler<ItemResource> getItemHandler();
+    public EnergyHandler getEnergyHandler();
+    public ResourceHandler<FluidResource> getFluidHandler();
 }

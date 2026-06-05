@@ -1,7 +1,7 @@
 package cy.jdkdigital.productivelib.util;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,7 +38,7 @@ public class ColorUtil
 
     public static Integer getColorFromHex(String hex) {
         var c = hex.replace("#", "").split("(?<=\\G.{2})");
-        return FastColor.ARGB32.color(Integer.parseInt(c[0], 16), Integer.parseInt(c[1], 16), Integer.parseInt(c[2], 16));
+        return ARGB.color(Integer.parseInt(c[0], 16), Integer.parseInt(c[1], 16), Integer.parseInt(c[2], 16));
     }
 
     public static float[] getCycleColor(int color, int color2, int tickCount, float partialTicks) {

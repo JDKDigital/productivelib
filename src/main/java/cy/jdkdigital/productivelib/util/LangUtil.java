@@ -28,7 +28,6 @@ public class LangUtil
         put("Miracle Berry", "Miracle Berries");
         put("Raspberry", "Raspberries");
         put("Thimbleberry", "Thimbleberries");
-        put("Thimbleberry", "Thimbleberries");
     }};
 
     public static String capName(String name) {

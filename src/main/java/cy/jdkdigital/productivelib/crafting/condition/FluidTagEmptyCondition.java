@@ -3,7 +3,7 @@ package cy.jdkdigital.productivelib.crafting.condition;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -20,7 +20,7 @@ public record FluidTagEmptyCondition(TagKey<Fluid> tag_name) implements IConditi
     }
 
     public FluidTagEmptyCondition(String namespace, String path) {
-        this(TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath(namespace, path)));
+        this(TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath(namespace, path)));
     }
 
     @Override
@@ -31,7 +31,7 @@ public record FluidTagEmptyCondition(TagKey<Fluid> tag_name) implements IConditi
     @Override
     public boolean test(IContext context)
     {
-        return context.getTag(tag_name).isEmpty();
+        return !context.isTagLoaded(tag_name);
     }
 
     @Override
