@@ -63,6 +63,28 @@ public class MultiFluidTank extends FluidStacksResourceHandler
         onContentsChanged(0, FluidStack.EMPTY);
     }
 
+    @Override
+    public int insert(FluidResource resource, int amount, TransactionContext transaction) {
+        int inserted = insertIntoMatchingSlots(resource, amount, transaction);
+        if (inserted < amount) {
+            inserted += super.insert(resource, amount - inserted, transaction);
+        }
+        return inserted;
+    }
+
+    private int insertIntoMatchingSlots(FluidResource resource, int amount, TransactionContext transaction) {
+        int inserted = 0;
+        for (int index = 0; index < size(); index++) {
+            if (getAmountAsInt(index) > 0 && getResource(index).equals(resource)) {
+                inserted += insert(index, resource, amount - inserted, transaction);
+                if (inserted == amount) {
+                    break;
+                }
+            }
+        }
+        return inserted;
+    }
+
     /**
      * Insert from a {@link SizedFluidIngredient}. Tries each fluid in the ingredient until one
      * inserts a non-zero amount.

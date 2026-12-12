@@ -31,7 +31,8 @@ public record FluidTagEmptyCondition(TagKey<Fluid> tag_name) implements IConditi
     @Override
     public boolean test(IContext context)
     {
-        return !context.isTagLoaded(tag_name);
+        // isTagLoaded only reports that the tag file exists, not that anything is in it.
+        return context.getTag(tag_name).isEmpty();
     }
 
     @Override

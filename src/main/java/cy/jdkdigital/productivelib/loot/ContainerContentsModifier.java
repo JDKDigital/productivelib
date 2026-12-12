@@ -13,6 +13,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 import org.jetbrains.annotations.NotNull;
@@ -52,7 +53,17 @@ public class ContainerContentsModifier extends LootModifier
             if (stack.is(target.item().value()) && stack.has(DataComponents.CONTAINER)) {
                 List<ItemStack> contents = new ArrayList<>(stack.get(DataComponents.CONTAINER).allItemsCopyStream().toList());
                 if (context.getRandom().nextFloat() <= chance) {
-                    addition.items().forEach(holder -> contents.add(new ItemStack(holder)));
+                    // For DataComponentIngredient (component-bound items like configurable bee spawn eggs),
+                    // the components define the item's identity. A bare new ItemStack(holder) loses them
+                    // and produces a blank base item.
+                    DataComponentIngredient componentBound = addition.getCustomIngredient() instanceof DataComponentIngredient dci ? dci : null;
+                    addition.items().forEach(holder -> {
+                        ItemStack addedStack = new ItemStack(holder);
+                        if (componentBound != null) {
+                            addedStack.applyComponents(componentBound.components());
+                        }
+                        contents.add(addedStack);
+                    });
                 }
                 stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(contents));
             }

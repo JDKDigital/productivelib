@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -75,7 +76,17 @@ public class WeightedIngredientModifier extends LootModifier
                 }
 
                 if (addition != null) {
-                    addition.items().forEach(holder -> generatedLoot.add(new ItemStack(holder)));
+                    // For DataComponentIngredient (component-bound items like configurable bee spawn eggs),
+                    // the components define the item's identity. A bare new ItemStack(holder) loses them
+                    // and produces a blank base item.
+                    DataComponentIngredient componentBound = addition.getCustomIngredient() instanceof DataComponentIngredient dci ? dci : null;
+                    addition.items().forEach(holder -> {
+                        ItemStack addedStack = new ItemStack(holder);
+                        if (componentBound != null) {
+                            addedStack.applyComponents(componentBound.components());
+                        }
+                        generatedLoot.add(addedStack);
+                    });
                 }
             }
         }

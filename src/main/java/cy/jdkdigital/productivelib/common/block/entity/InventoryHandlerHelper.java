@@ -13,6 +13,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -145,7 +146,7 @@ public class InventoryHandlerHelper
          * items out of input slots via the GUI because ManualSlotItemHandler bypasses this path.
          */
         @Override
-        public int extract(int slot, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext tx) {
             if (isInputSlot(slot)) {
                 return 0;
             }
