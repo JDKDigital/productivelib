@@ -14,6 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import cy.jdkdigital.productivelib.integrations.pylons.PylonsHarvester;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 public class MinecraftHarvester
@@ -41,7 +43,10 @@ public class MinecraftHarvester
             return level.getBlockState(pos.below()).getBlock().equals(state.getBlock());
         }
 
-        return block instanceof CropBlock && !((CropBlock) block).isValidBonemealTarget(level, pos, state);
+        if (block instanceof CropBlock cropBlock && !cropBlock.isValidBonemealTarget(level, pos, state)) {
+            return true;
+        }
+        return isPylonsHarvestable(state);
     }
 
     public static void harvestBlock(Level level, BlockPos pos) {
@@ -73,10 +78,44 @@ public class MinecraftHarvester
             FakePlayer fakePlayer = FakePlayerFactory.get((ServerLevel) level, new GameProfile(HarvestCompatHandler.FARMER_UUID, "productive_farmer"));
             fakePlayer.gameMode.useItemOn(fakePlayer, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.ZERO, Direction.DOWN, pos, true));
 
-            // If it's not harvested, destroy instead
-            if (isCropValid(level, pos)) {
+            // If it's still not harvested, drop its loot and reset it, or destroy it as a last resort
+            if (isCropValid(level, pos) && !harvestAndReplant(level, pos) && !harvestWithPylons(level, pos)) {
                 level.destroyBlock(pos, true);
             }
         }
+    }
+
+    private static boolean isPylonsHarvestable(BlockState state) {
+        return ModList.get().isLoaded("pylons") && PylonsHarvester.isHarvestable(state);
+    }
+
+    private static boolean harvestWithPylons(Level level, BlockPos pos) {
+        if (!ModList.get().isLoaded("pylons") || !(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        return PylonsHarvester.harvest(serverLevel, pos, serverLevel.getBlockState(pos));
+    }
+
+    private static boolean harvestAndReplant(Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        BlockState state = serverLevel.getBlockState(pos);
+        if (!(state.getBlock() instanceof CropBlock crop) || crop.getAge(state) < crop.getMaxAge()) {
+            return false;
+        }
+        ItemStack seed = crop.getCloneItemStack(serverLevel, pos, state);
+        boolean seedWithheld = seed.isEmpty();
+        for (ItemStack drop : Block.getDrops(state, serverLevel, pos, serverLevel.getBlockEntity(pos))) {
+            if (!seedWithheld && ItemStack.isSameItem(drop, seed)) {
+                drop.shrink(1);
+                seedWithheld = true;
+            }
+            if (!drop.isEmpty()) {
+                Block.popResource(serverLevel, pos, drop);
+            }
+        }
+        serverLevel.setBlockAndUpdate(pos, crop.getStateForAge(0));
+        return true;
     }
 }

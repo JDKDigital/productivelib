@@ -62,6 +62,7 @@ dependencies {
     implementation "curse.maven:jei-238222:5567933"
     implementation "curse.maven:jade-324717:5444008"
     implementation "curse.maven:reap-mod-244256:5608983"
+    compileOnly "curse.maven:pylons-518211:7589396"
 }
 
 tasks.withType(ProcessResources).configureEach {

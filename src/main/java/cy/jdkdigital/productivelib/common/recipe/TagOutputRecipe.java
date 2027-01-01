@@ -77,28 +77,26 @@ public abstract class TagOutputRecipe
     }
 
     public static FluidStack getPreferredFluidStackByMod(SizedFluidIngredient fluidIngredient) {
+        Map<String, Integer> modPreference = getModPreference();
         FluidStack bestFluid = FluidStack.EMPTY;
-        int currBest = 100;
+        int currBest = modPreference.size();
         for (FluidStack stack : fluidIngredient.getFluids()) {
-            if (bestFluid.isEmpty()) {
-                bestFluid = stack;
-            } else {
-                ResourceLocation rl = BuiltInRegistries.FLUID.getKey(stack.getFluid());
-                if (!rl.equals(BuiltInRegistries.FLUID.getDefaultKey())) {
-                    String modId = rl.getNamespace();
-                    int priority = currBest;
-                    if (getModPreference().containsKey(modId)) {
-                        priority = getModPreference().get(modId);
-                    }
-
-                    if (priority >= 0 && priority <= currBest) {
-                        bestFluid = stack;
-                        currBest = priority;
-                    }
-                }
+            Fluid fluid = toSource(stack.getFluid());
+            ResourceLocation rl = BuiltInRegistries.FLUID.getKey(fluid);
+            if (rl.equals(BuiltInRegistries.FLUID.getDefaultKey())) {
+                continue;
+            }
+            int priority = modPreference.containsKey(rl.getNamespace()) ? modPreference.get(rl.getNamespace()) : 100;
+            if (bestFluid.isEmpty() || (priority >= 0 && priority <= currBest)) {
+                bestFluid = new FluidStack(fluid, fluidIngredient.amount());
+                currBest = priority;
             }
         }
         return bestFluid;
+    }
+
+    private static Fluid toSource(Fluid fluid) {
+        return fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid;
     }
 
     public static Fluid getPreferredFluidByMod(String fluidName) {
